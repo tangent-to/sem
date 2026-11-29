@@ -117,3 +117,6 @@ export { sampleCov } from './fit.js';
 
 /** Default export bundling the primary entry points ({@link sem}, {@link cfa}, {@link parseModel}). */
 export default { sem, cfa, parseModel };
+
+export { help } from './help.js';
+export { version } from './version.js';

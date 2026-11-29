@@ -1,14 +1,8 @@
 # tangent/sem
 
-Structural equation modeling for JavaScript (ESM). Browser-first, runs in
-Node.js and Deno. The first maintained SEM implementation in the JavaScript
-ecosystem — part of the [tangent suite](https://github.com/tangent-to),
-built entirely on its validated numeric leaves:
-[lina](https://github.com/tangent-to/lina) (linear algebra),
-[opt](https://github.com/tangent-to/opt) (L-BFGS),
-[grad](https://github.com/tangent-to/grad) (exact gradients for the ML
-discrepancy), [proba](https://github.com/tangent-to/proba) (test
-distributions).
+Fit structural equation models in JavaScript in browsers, Node.js and
+Deno. Fits use Float64 arithmetic, reverse-mode differentiation for the
+maximum-likelihood objective and L-BFGS for optimization.
 
 - **Confirmatory factor analysis**, **path analysis**, and **full SEM**
   (latent regressions, correlated residuals)
@@ -24,6 +18,10 @@ distributions).
 npm install @tangent.to/sem     # npm
 deno add jsr:@tangent/sem       # Deno / JSR
 ```
+
+The npm package includes TypeScript declarations, `llms.txt` and
+`llms-full.txt`. Use `await help('sem')` in a notebook to inspect the fit
+options and returned statistics.
 
 ## Usage
 

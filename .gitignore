@@ -2,3 +2,7 @@ node_modules/
 dist/
 coverage/
 *.log
+
+/types/
+/llms.txt
+/llms-full.txt
