@@ -58,12 +58,12 @@
     "@tangent.to/grad": "^0.5.0",
     "@tangent.to/lina": "^0.1.5",
     "@tangent.to/opt": "^0.2.2",
-    "@tangent.to/proba": "^0.2.4"
+    "@tangent.to/proba": "^0.2.5"
   },
   "devDependencies": {
     "esbuild": "^0.25.11",
-    "vitest": "^1.6.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^1.6.0"
   },
   "types": "./types/index.d.ts"
 }
