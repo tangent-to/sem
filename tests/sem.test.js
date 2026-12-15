@@ -158,3 +158,81 @@ describe('covariance-matrix input and errors', () => {
     })).toThrow(/not identified/);
   });
 });
+
+// Keeley et al. (2005) shrubland data, as distributed in the R package
+// piecewiseSEM: maximum-likelihood (divisor-N) covariances of 90 plots.
+// The variances run from 0.013 (hetero) to 226 (rich).
+const KEELEY = {
+  n: 90,
+  names: ['age', 'hetero', 'firesev', 'cover', 'rich', 'abiotic'],
+  cov: [
+    [156.1566667, -0.1367098133, 9.319277778, -1.381363224, -56.69888889, -12.77133292],
+    [-0.1367098133, 0.01303672305, -0.009822426889, -0.006064900331, 0.7838006867, 0.2412051405],
+    [9.319277778, -0.009822426889, 2.699913889, -0.2265920388, -9.0785, -2.65150129],
+    [-1.381363224, -0.006064900331, -0.2265920388, 0.09951968805, 1.559742118, 0.2955033863],
+    [-56.69888889, 0.7838006867, -9.0785, 1.559742118, 225.6455556, 58.31221234],
+    [-12.77133292, 0.2412051405, -2.65150129, 0.2955033863, 58.31221234, 58.31350866],
+  ],
+};
+
+describe('Keeley path model (lavaan 0.6, fixed.x = FALSE)', () => {
+  const fit = sem(`
+    cover ~ firesev
+    firesev ~ age
+    rich ~ cover + hetero + abiotic
+  `, KEELEY);
+  const est = (lhs, op, rhs) =>
+    fit.estimates.find((e) => e.lhs === lhs && e.op === op && e.rhs === rhs).est;
+
+  it('converges although the variances differ by a factor of 17,000', () => {
+    expect(fit.converged).toBe(true);
+    expect(fit.fit.chisq).toBeCloseTo(15.615, 3);
+    expect(fit.fit.df).toBe(7);
+    expect(est('age', '~~', 'age')).toBeCloseTo(156.157, 3);
+    expect(est('rich', '~', 'hetero')).toBeCloseTo(55.369, 2);
+    expect(est('rich', '~~', 'rich')).toBeCloseTo(115.782, 2);
+  });
+
+  it('keeps the covariances of the exogenous predictors free in the baseline model', () => {
+    expect(fit.fit.baselineChisq).toBeCloseTo(115.514, 3);
+    expect(fit.fit.baselineDf).toBe(12);
+    expect(fit.fit.cfi).toBeCloseTo(0.917, 3);
+    expect(fit.fit.tli).toBeCloseTo(0.857, 3);
+  });
+});
+
+// Holzinger-Swineford with the children's sex and age in years (lavaan's
+// HolzingerSwineford1939), divisor-N covariances of the 301 children.
+const HS_COVARIATES = {
+  n: 301,
+  names: ['sex', 'ageyr', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+  cov: [
+    [0.2497764925, -0.08466793965, -0.04721250455, -0.06942252293, -0.1027886006, 0.06941056704, 0.03726780058, 0.006005926369],
+    [-0.08466793965, 1.099656737, -0.07330309028, -0.01881049878, 0.04402131323, -0.2412151456, -0.3003636825, -0.1991936405],
+    [-0.04721250455, -0.07330309028, 1.358369846, 0.4073713302, 0.5798993223, 0.5048349962, 0.4406155374, 0.4548081306],
+    [-0.06942252293, -0.01881049878, 0.4073713302, 1.381783866, 0.4510639369, 0.2089233703, 0.2110910752, 0.2475445713],
+    [-0.1027886006, 0.04402131323, 0.5798993223, 0.4510639369, 1.274864861, 0.2081696129, 0.1122962909, 0.2441089815],
+    [0.06941056704, -0.2412151456, 0.5048349962, 0.2089233703, 0.2081696129, 1.350664508, 1.097752782, 0.8955157094],
+    [0.03726780058, -0.3003636825, 0.4406155374, 0.2110910752, 0.1122962909, 1.097752782, 1.659785764, 1.014524042],
+    [0.006005926369, -0.1991936405, 0.4548081306, 0.2475445713, 0.2441089815, 0.8955157094, 1.014524042, 1.196358378],
+  ],
+};
+
+describe('Latent regression with observed covariates (lavaan 0.6, fixed.x = FALSE)', () => {
+  const fit = sem(`
+    visual  =~ x1 + x2 + x3
+    textual =~ x4 + x5 + x6
+    textual ~ visual + ageyr + sex
+  `, HS_COVARIATES);
+
+  it('matches lavaan, baseline included', () => {
+    expect(fit.converged).toBe(true);
+    expect(fit.fit.chisq).toBeCloseTo(42.802, 3);
+    expect(fit.fit.df).toBe(18);
+    expect(fit.fit.baselineChisq).toBeCloseTo(705.459, 3);
+    expect(fit.fit.baselineDf).toBe(27);
+    expect(fit.fit.cfi).toBeCloseTo(0.963, 3);
+    expect(fit.fit.tli).toBeCloseTo(0.945, 3);
+    expect(fit.fit.aic).toBeCloseTo(6369.620, 2);
+  });
+});

@@ -67,6 +67,13 @@ lavaan) on identical data:
   published value); our optimum is marginally *tighter* than semopy's and
   matches lavaan's published parameter table more closely.
 
+`tests/sem.test.js` also checks two models with exogenous observed
+predictors against lavaan 0.6 (`fixed.x = FALSE`): the Keeley et al.
+shrubland path model, whose variances span a factor of 17,000, and a
+latent regression on Holzinger-Swineford with the children's age and sex.
+Estimates, χ², the baseline model (which, as in lavaan, keeps the
+covariances among exogenous predictors free) and CFI/TLI all match.
+
 ```bash
 npm run test:semopy    # requires uv and Node
 ```
